@@ -6,7 +6,7 @@ Thanks for your interest in mcp-tester!
 
 mcp-tester targets Python 3.9+ and uses only the standard library.
 
-    git clone <repository-url>
+    git clone https://github.com/Mahoro-Kano/mcp-tester.git
     cd mcp-tester
     PYTHONPATH=src python3 -m mcp_tester --version
 
