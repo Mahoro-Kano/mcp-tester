@@ -1,0 +1,27 @@
+# Byte-compiled / optimized
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+report.xml
+*.junit.xml
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

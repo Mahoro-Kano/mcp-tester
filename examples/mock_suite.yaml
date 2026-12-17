@@ -1,0 +1,79 @@
+# Example mcp-tester suite (YAML) targeting the bundled mock stdio server.
+# Run from the repository root:  mcp-tester test examples/mock_suite.yaml
+name: mock stdio server suite
+
+server:
+  command: [python3, ../tests/mock_server.py]
+  timeout: 10
+
+tests:
+  - name: handshake succeeds
+    type: handshake
+    expect:
+      protocol_version: "2025-06-18"
+      server_name: mock-mcp-server
+
+  - name: ping works
+    type: ping
+    expect:
+      max_ms: 2000
+
+  - name: expected tools are exposed
+    type: list_tools
+    expect:
+      tools_exist: [echo, add, fail_tool]
+      tools_absent: [does_not_exist]
+
+  - name: echo returns its input
+    type: call_tool
+    tool: echo
+    arguments:
+      text: hello mcp
+    expect:
+      is_error: false
+      contains: hello
+      not_contains: goodbye
+      regex: "^hello\s+mcp$"
+      max_ms: 2000
+
+  - name: add returns JSON sum
+    type: call_tool
+    tool: add
+    arguments: {a: 2, b: 3}
+    expect:
+      is_error: false
+      json_equals:
+        path: $.sum
+        value: 5
+      json_contains:
+        sum: 5
+
+  - name: fail_tool reports an error
+    type: call_tool
+    tool: fail_tool
+    arguments:
+      reason: boom
+    expect:
+      is_error: true
+      contains: boom
+
+  - name: readme resource can be read
+    type: read_resource
+    uri: mock://readme
+    expect:
+      contains: mock MCP server
+
+  - name: greet prompt renders
+    type: get_prompt
+    prompt: greet
+    arguments:
+      name: mcp-tester
+    expect:
+      contains: "Hello, mcp-tester!"
+
+  # The mock server intentionally ships broken schemas, so this test documents
+  # that validation detects them (no_schema_errors: false means "do not fail on errors").
+  - name: schema validation runs
+    type: validate_schemas
+    expect:
+      no_schema_errors: false

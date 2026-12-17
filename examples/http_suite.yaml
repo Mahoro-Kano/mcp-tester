@@ -1,0 +1,19 @@
+# Example suite targeting a Streamable HTTP MCP server.
+# Start the mock HTTP server first:  python3 tests/mock_http_server.py 8765
+name: mock http server suite
+
+server:
+  url: http://127.0.0.1:8765/mcp
+  headers: {}
+  timeout: 10
+
+tests:
+  - name: handshake over HTTP
+    type: handshake
+  - name: echo over HTTP
+    type: call_tool
+    tool: echo
+    arguments:
+      text: via http
+    expect:
+      contains: via http

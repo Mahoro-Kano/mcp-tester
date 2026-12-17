@@ -1,0 +1,36 @@
+{
+  "name": "mock stdio server suite (JSON)",
+  "server": {
+    "command": ["python3", "../tests/mock_server.py"],
+    "timeout": 10
+  },
+  "tests": [
+    {"name": "handshake succeeds", "type": "handshake", "expect": {"protocol_version": "2025-06-18"}},
+    {"name": "expected tools are exposed", "type": "list_tools", "expect": {"tools_exist": ["echo", "add"]}},
+    {
+      "name": "echo returns its input",
+      "type": "call_tool",
+      "tool": "echo",
+      "arguments": {"text": "hello", "upper": true},
+      "expect": {"is_error": false, "contains": "HELLO", "regex": "^HELLO$", "max_ms": 2000}
+    },
+    {
+      "name": "add returns JSON sum",
+      "type": "call_tool",
+      "tool": "add",
+      "arguments": {"a": 20, "b": 22},
+      "expect": {"json_equals": {"path": "$.sum", "value": 42}}
+    },
+    {
+      "name": "fail_tool reports an error",
+      "type": "call_tool",
+      "tool": "fail_tool",
+      "arguments": {"reason": "boom"},
+      "expect": {"is_error": true, "contains": "boom"}
+    },
+    {"name": "config resource is JSON", "type": "read_resource", "uri": "mock://config",
+     "expect": {"json_equals": {"path": "$.retries", "value": 3}}},
+    {"name": "greet prompt renders", "type": "get_prompt", "prompt": "greet", "arguments": {"name": "world"},
+     "expect": {"contains": "Hello, world!"}}
+  ]
+}
